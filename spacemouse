@@ -3,8 +3,10 @@
 set -euo pipefail
 
 app_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+# shellcheck source=service.sh
+source "$app_dir/service.sh"
 user_app_dir=${XDG_DATA_HOME:-"$HOME/.local/share"}/spacemouse
-server_url=https://127.51.68.120:8181
+server_url=https://$bridge_host:8181
 onshape_url=https://cad.onshape.com/documents
 service=spacenavd.service
 bridge_service=spacemouse-bridge.service
@@ -14,7 +16,7 @@ usage() {
     cat <<'HELP'
 Akita SpaceMouse for Linux
 An Akita Engineering project • https://www.akitaengineering.com
-Community Edition: free on every compatible Linux machine.
+Community Edition: free on every compatible Linux or FreeBSD machine.
 Price list: https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/COMMERCIAL.md
 
 Usage: spacemouse [command] [options]
@@ -71,9 +73,16 @@ wait_for_bridge() {
 
 serve_foreground() {
     local browser_url=$1
-    (driver socket) || fail "Run spacemouse install, or start the daemon with sudo systemctl start $service."
+    if [[ $(os_family) == freebsd ]]; then
+        (driver socket) || fail "Run spacemouse install, or start the daemon with sudo service spacenavd start."
+    else
+        (driver socket) || fail "Run spacemouse install, or start the daemon with sudo systemctl start $service."
+    fi
     local bridge=("$user_app_dir/uv-tools/spacenav-ws/bin/python")
     if [[ ! -x ${bridge[0]} ]]; then
+        if [[ $(os_family) == freebsd ]]; then
+            fail "The Onshape bridge environment is missing. Run ./spacemouse install."
+        fi
         local uv
         uv=$(command -v uv) || uv="$HOME/.local/bin/uv"
         [[ -x $uv ]] || fail "uv is missing. Run ./spacemouse install from the release folder."
@@ -102,7 +111,14 @@ serve() {
         browser_url=
     fi
     if ! bridge_ready; then
-        if [[ -f $bridge_unit ]] && systemctl --user is-enabled --quiet "$bridge_service"; then
+        if [[ $(os_family) == freebsd ]]; then
+            if owns_file "$(autostart_dir)/spacemouse-bridge.desktop"; then
+                start_user_service bridge && wait_for_bridge \
+                    || fail "The Onshape bridge did not become ready. See $(state_dir)/bridge.log."
+            else
+                serve_foreground "$browser_url"
+            fi
+        elif [[ -f $bridge_unit ]] && systemctl --user is-enabled --quiet "$bridge_service"; then
             systemctl --user start "$bridge_service" && wait_for_bridge \
                 || fail "The Onshape bridge did not become ready. See journalctl --user -u $bridge_service."
         else
@@ -118,7 +134,11 @@ serve() {
 case ${1:-serve} in
     install) shift; exec "$app_dir/install.sh" "$@" ;;
     uninstall) shift; exec "$app_dir/install.sh" --uninstall "$@" ;;
-    display) shift; exec /usr/bin/python3 -B "$app_dir/spacepilot_display.py" "$@" ;;
+    display)
+        shift
+        python=$(system_python) || fail "Python 3 is missing. Run ./spacemouse install."
+        exec "$python" -B "$app_dir/spacepilot_display.py" "$@"
+        ;;
     settings)
         if [[ ${2:-} == --help || ${2:-} == -h ]]; then
             printf '%s\n' 'Usage: spacemouse settings [--lcd]' 'Open SpaceMouse Settings. --lcd opens the LCD snapshots window.'
@@ -126,7 +146,8 @@ case ${1:-serve} in
         fi
         if [[ $# != 1 && ( $# != 2 || $2 != --lcd ) ]]; then usage >&2; exit 2; fi
         shift
-        exec /usr/bin/python3 -B "$app_dir/settings.py" "$@"
+        python=$(system_python) || fail "Python 3 is missing. Run ./spacemouse install."
+        exec "$python" -B "$app_dir/settings.py" "$@"
         ;;
     tray)
         if [[ ${2:-} == --help || ${2:-} == -h ]]; then
@@ -134,7 +155,40 @@ case ${1:-serve} in
             exit 0
         fi
         [[ $# == 1 ]] || { usage >&2; exit 2; }
+        if [[ $(os_family) == freebsd ]]; then
+            start_user_service tray || fail "Could not start the SpaceMouse tray. See $(state_dir)/tray.log."
+            exit 0
+        fi
         exec systemctl --user start spacemouse-tray.service
+        ;;
+    service)
+        [[ $(os_family) == freebsd ]] || fail "On Linux, use systemctl --user to manage the bridge, tray, and LCD."
+        shift
+        action=${1:-}
+        name=${2:-}
+        case $action in
+            -h|--help)
+                printf '%s\n' 'Usage: spacemouse service start|stop bridge|tray|lcd'
+                exit 0
+                ;;
+            start|stop|run) ;;
+            *) fail "Usage: spacemouse service start|stop bridge|tray|lcd" ;;
+        esac
+        case $name in
+            bridge|tray|lcd) ;;
+            *) fail "Usage: spacemouse service start|stop bridge|tray|lcd" ;;
+        esac
+        if [[ $action == run ]]; then
+            [[ $name == tray || $name == lcd ]] || fail "Only the tray and LCD run in a restart loop."
+            run_service_loop "$name"
+            exit 0
+        fi
+        if [[ $action == start ]]; then
+            start_user_service "$name" || fail "Could not start the $name service. See $(state_dir)/$name.log."
+            exit 0
+        fi
+        stop_user_service "$name"
+        exit 0
         ;;
     buttons)
         shift

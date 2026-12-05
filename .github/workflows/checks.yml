@@ -19,6 +19,7 @@ jobs:
         run: |
           bash -n spacemouse
           bash -n install.sh
+          bash -n service.sh
       - name: Test launcher and button mappings
         run: |
           python3 -m venv .venv

@@ -2,7 +2,7 @@
 
 <img src="icons/akita-spacemouse.png" alt="Akita SpaceMouse UFO logo" width="96" align="right">
 
-**3Dconnexion SpaceMouse support for Onshape on Linux.** Pan, zoom, and orbit a Part Studio or Assembly with a six-degree-of-freedom (6DoF) 3D mouse.
+**3Dconnexion SpaceMouse support for Onshape on Linux and FreeBSD.** Pan, zoom, and orbit a Part Studio or Assembly with a six-degree-of-freedom (6DoF) 3D mouse.
 
 [Quick start](#quick-start) · [Onshape setup](#onshape-setup) · [Supported devices](#supported-3dconnexion-devices) · [SpacePilot Pro LCD](#spacepilot-pro-lcd) · [Troubleshooting](#troubleshooting)
 
@@ -17,9 +17,9 @@
 
 ## Quick start
 
-Use a desktop Linux system with systemd, internet access, and sudo for driver setup. The installer supports Arch Linux and CachyOS, Debian, Ubuntu, Fedora Workstation, and derivatives with the corresponding package repositories. [Fedora socket troubleshooting](#fedora-spacenavd-socket)
+Use a desktop Linux system with systemd, or FreeBSD 14 or newer with pkg. You need internet access and permission to install packages. The installer supports Arch Linux and CachyOS, Debian, Ubuntu, Fedora Workstation, derivatives with the corresponding package repositories, and FreeBSD. [Fedora socket troubleshooting](#fedora-spacenavd-socket) · [FreeBSD](#freebsd)
 
-Plug in your device and run these commands as your regular desktop user.
+On Linux, plug in your device and run these commands as your regular desktop user.
 
 ```sh
 git clone https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux.git
@@ -30,6 +30,22 @@ cd Akita-SpaceMouse-Linux
 ```
 
 The installer sets up `spacenavd`, the isolated Onshape bridge, the SpaceMouse Settings launcher, and the tray. It verifies the upstream driver’s published SHA-256 digest when it needs to build a newer driver. Complete the browser setup below after installation.
+
+On FreeBSD, install Bash and Git as root. The installer uses `sudo` or `doas` for system changes.
+
+```sh
+pkg install bash git
+```
+
+Run the rest as your desktop user.
+
+```sh
+git clone https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux.git
+cd Akita-SpaceMouse-Linux
+./spacemouse install
+./spacemouse doctor
+./spacemouse
+```
 
 These screenshots show the current `main` branch. Versioned release archives contain the features of their tag. For an archive install, download the `.tar.gz` and `SHA256SUMS`, run `sha256sum -c SHA256SUMS` in the download directory, and run `./spacemouse install` from the extracted folder. [GitHub releases](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases)
 
@@ -113,7 +129,9 @@ For terminal use, stop the tray’s LCD stream and run `spacemouse display` for 
 
 The UFO appears in KDE Plasma when you sign in. Its indicator is green when the Onshape bridge service is active and amber when it needs attention. The menu shows bridge and LCD status and offers **Open SpaceMouse Settings**, **LCD Snapshots…**, **Start LCD** or **Stop LCD**, and the notification toggle. Run `spacemouse tray` to bring the UFO back after quitting it.
 
-`spacenavd` starts at boot. The bridge starts at sign-in. If you need the bridge before sign-in or after sign-out, `loginctl enable-linger "$USER"` applies user-service lingering to your account. [systemd user lingering](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html)
+On Linux, `spacenavd` starts at boot and the bridge starts at sign-in. If you need the bridge before sign-in or after sign-out, `loginctl enable-linger "$USER"` applies user-service lingering to your account. [systemd user lingering](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html)
+
+On FreeBSD, `spacenavd` or `akita_spacenavd` starts at boot. The bridge and tray start when the desktop session starts. They do not start before you sign in.
 
 ```sh
 systemctl --user status spacemouse-bridge.service spacemouse-tray.service
@@ -151,7 +169,9 @@ Environment=SPACEMOUSE_ONSHAPE_SENSITIVITY=0.5
 | The LCD stream cannot start | Check `journalctl --user -u spacemouse-lcd.service -b`. The LCD interface accepts one writer at a time. Use **Stop LCD** to release the tray’s stream. [LCD permissions](#spacepilot-pro-usb-access) |
 | The Tinkercad extension detects the device and gets no motion | If `spacenavd` has grabbed the device, set `grab = false` in `/etc/spnavrc` and run `sudo systemctl restart spacenavd`. [Driver configuration](https://github.com/FreeSpacenav/spacenavd/blob/v1.4/doc/example-spnavrc) |
 
-For a bug report, include your launcher version, Linux distribution, device, browser, output from `spacemouse doctor`, and whether `spacemouse test` showed motion. [GitHub issues](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/issues) · [Support guide](SUPPORT.md)
+On FreeBSD, check `service spacenavd status` or `service akita_spacenavd status`, and read `~/.local/state/spacemouse/bridge.log` instead of `journalctl`. The driver log is in `/var/log/messages`.
+
+For a bug report, include your launcher version, operating system, device, browser, output from `spacemouse doctor`, and whether `spacemouse test` showed motion. [GitHub issues](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/issues) · [Support guide](SUPPORT.md)
 
 ### Fedora spacenavd socket
 
@@ -177,6 +197,58 @@ If the LCD reports that your session lacks USB access, add this rule to `/etc/ud
 SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="046d", ATTR{idProduct}=="c629", TAG+="uaccess"
 ```
 
+On FreeBSD, the LCD needs write access to the SpacePilot Pro's USB device node. Add your desktop user to the `operator` group and sign in again. Run the following as root, replacing `your-user` with your desktop login.
+
+```sh
+pw groupmod operator -m your-user
+```
+
+Save the following rule as `/usr/local/etc/devd/akita-spacepilot-pro.conf`, then run `service devd restart` as root and reconnect the device. The rule applies to the Logitech SpacePilot Pro (USB ID `046d:c629`). [FreeBSD Foundation USB device permissions](https://freebsdfoundation.org/our-work/journal/browser-based-edition/production-deployments/usb-in-user-space/)
+
+```text
+notify 100 {
+    match "system" "USB";
+    match "subsystem" "DEVICE";
+    match "type" "ATTACH";
+    match "vendor" "0x046d";
+    match "product" "0xc629";
+    action "chmod 0660 /dev/$cdev";
+};
+```
+
+## FreeBSD
+
+FreeBSD 14 or newer can install the same launcher. The installer uses `pkg` for Python, GTK 4, the tray library, and `spacenavd`. It enables the driver with the rc system. When the package is older than the current FreeSpacenav release, it builds that release and starts it as `akita_spacenavd`. The package service stays disabled while that rc script is installed. `spacemouse uninstall --restore-driver` removes the built daemon and returns to the package service.
+
+```sh
+service spacenavd status
+service akita_spacenavd status
+```
+
+One of those two services owns the driver. `spacemouse doctor` checks the socket either way. If a device connected after boot is missing, restart the active service with `sudo service akita_spacenavd restart` or `sudo service spacenavd restart`.
+
+### FreeBSD USB driver setup
+
+The installer loads `uhid` because spacenavd reads motion and buttons from `/dev/uhid*`. FreeBSD 15 prefers `usbhid` by default. If USB detection still fails after restarting spacenavd, find your device with `sudo usbconfig list` and check its driver with `sudo usbconfig -d ugen0.2 show_ifdrv`, using the device node from your system.
+
+If the motion interface uses `usbhid`, add a device-specific quirk to `/boot/loader.conf.local` as root and reboot. For the SpacePilot Pro, the setting is:
+
+```text
+hw.hid.quirk.0="0x03 0x046d 0xc629 0 0xffff HQ_HID_IGNORE"
+```
+
+Use your model's vendor and product IDs from `sudo usbconfig -d ugen0.2 dump_device_desc`. If there are existing `hw.hid.quirk` entries, use the next consecutive index. This lets `uhid` attach to that device. [FreeBSD hidquirk manual](https://man.freebsd.org/cgi/man.cgi?query=hidquirk&sektion=4&manpath=FreeBSD+15.1-RELEASE)
+
+### FreeBSD desktop session
+
+The bridge and tray are desktop autostart entries in `~/.config/autostart/`. Session output is in `~/.local/state/spacemouse/bridge.log` and `tray.log`. The installer adds the Onshape endpoint's address, `127.51.68.120`, to the `lo0` loopback interface and saves it in `rc.conf` for the next boot. The Onshape browser steps are the same as on Linux.
+
+Run `spacemouse service stop bridge` and `spacemouse service start bridge` to restart the session bridge. The same commands accept `tray` or `lcd` in place of `bridge`.
+
+Archive checksums are in GNU `sha256sum` format. Install `coreutils` and run `gsha256sum -c SHA256SUMS` when `sha256sum` is not on your path.
+
+The installer creates a virtual environment that can use the pkg copies of pip, NumPy, SciPy, FastAPI, Uvicorn, and WebSockets. It compiles NumPy or SciPy if the pkg version is older than the bridge requires. The package `spacenavd` service is pointed at `/etc/spnavrc`, the same file the built driver and `spacemouse tune` use. An existing `/usr/local/etc/spnavrc` is copied there when `/etc/spnavrc` is absent.
+
 ## Update or uninstall
 
 Update the source or extract a newer release, then run `./spacemouse install` from that folder. The installer reloads the bridge and tray and restarts the managed LCD stream if it is active. Stop any foreground bridge or LCD stream with Ctrl+C before updating.
@@ -190,7 +262,7 @@ Uninstall removes the launcher, settings app, tray, LCD service, and isolated br
 
 ## Community Edition and paid support
 
-The GPL-3.0-only Community Edition is an Akita Engineering project. Install it on as many compatible Linux machines as you like. The software runs without an account or licence key. Akita Engineering offers paid remote setup, fleet deployment, and support under software model **ASM-LNX-CE**. [Akita Engineering](https://www.akitaengineering.com) · [License](LICENSE) · [Price list](COMMERCIAL.md)
+The GPL-3.0-only Community Edition is an Akita Engineering project. Install it on as many compatible Linux machines as you like. The same Community Edition installs on FreeBSD. The software runs without an account or licence key. Akita Engineering offers paid remote setup, fleet deployment, and support under software model **ASM-LNX-CE**. [Akita Engineering](https://www.akitaengineering.com) · [License](LICENSE) · [Price list](COMMERCIAL.md)
 
 Prices exclude tax. Use the column for the billing customer’s country. Other countries are quoted on request.
 

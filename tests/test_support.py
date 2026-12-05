@@ -6,14 +6,60 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from agreement import build_payload, create_issuer_key, export_public, issue_agreement, utc_today
 from catalog import CATALOG, SOFTWARE_MODEL, format_money
-from diagnostics import build_bundle, bundle_summary, log_event
+from diagnostics import (
+    build_bundle, bundle_summary, freebsd_core_text, freebsd_driver_log, journal_text, log_event, read_machine_id,
+)
 from support_desk import accept_bundle, close_case
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class FreeBSDDiagnosticsTest(unittest.TestCase):
+    def test_machine_id_falls_back_to_hostid(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            hostid = root / "hostid"
+            hostid.write_text("abc-123\n")
+            missing = root / "missing"
+            self.assertEqual(read_machine_id((missing, hostid)), "abc-123")
+            self.assertEqual(read_machine_id((missing,)), "unavailable")
+
+    def test_freebsd_driver_log_keeps_spacenavd_lines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            messages = Path(directory) / "messages"
+            messages.write_text("kernel: boot\nspacenavd[9]: device ready\n")
+            text, status = freebsd_driver_log((messages,))
+            self.assertEqual(status, "ok")
+            self.assertIn("device ready", text)
+            self.assertNotIn("kernel: boot", text)
+
+    def test_journal_text_uses_the_freebsd_log_without_journalctl(self):
+        with tempfile.TemporaryDirectory() as directory:
+            messages = Path(directory) / "messages"
+            messages.write_text("spacenavd[3]: device\n")
+            with (
+                patch("diagnostics.shutil.which", return_value=None),
+                patch("diagnostics.sys.platform", "freebsd14"),
+                patch("diagnostics.SYSLOG_CANDIDATES", (messages,)),
+            ):
+                text, status = journal_text()
+            self.assertEqual(status, "ok")
+            self.assertIn("device", text)
+
+    def test_freebsd_core_list_matches_names(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "spacenavd.core").write_text("core")
+            (root / "other.core").write_text("core")
+            text, status = freebsd_core_text((root,))
+            self.assertEqual(status, "ok")
+            self.assertIn("spacenavd.core", text)
+            self.assertNotIn("other.core", text)
 
 
 class CatalogDocumentTest(unittest.TestCase):

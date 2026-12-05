@@ -5,8 +5,9 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
-from time import monotonic
+from time import monotonic, sleep
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
@@ -14,7 +15,7 @@ from unittest.mock import AsyncMock, patch
 import numpy as np
 
 from button_profiles import detect_model, load_profiles, load_speeds, save_speed
-from driver import PACKET
+from driver import DEVICE_TYPE, PACKET, show_device
 from lcd_state import active_controls
 from onshape_bridge import Navigation, publish_controls, stream_input
 
@@ -35,6 +36,7 @@ class LauncherTest(unittest.TestCase):
             "PATH": f"{self.stub_bin}{os.pathsep}{os.environ['PATH']}",
             "XDG_CONFIG_HOME": str(root / "config"),
             "XDG_DATA_HOME": str(root / "data"),
+            "XDG_STATE_HOME": str(root / "state"),
         }
 
     def run_command(self, *args):
@@ -57,7 +59,17 @@ class LauncherTest(unittest.TestCase):
     def test_version_and_help(self):
         version = (ROOT / "VERSION").read_text().strip()
         self.assertEqual(self.run_command("--version").strip(), f"Akita SpaceMouse for Linux {version}")
-        self.assertIn("akitaengineering.com", self.run_command("--help"))
+        help_text = self.run_command("--help")
+        self.assertIn("akitaengineering.com", help_text)
+        self.assertIn("FreeBSD", help_text)
+        self.assertIn("FreeBSD", self.run_command("install", "--help"))
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("pkg install bash git", readme)
+        self.assertIn("akita_spacenavd", readme)
+        self.assertIn("NumPy", readme)
+        install = (ROOT / "install.sh").read_text()
+        self.assertIn("--system-site-packages", install)
+        self.assertIn("spacenavd_config=/etc/spnavrc", install)
         for command in ("install", "uninstall", "doctor", "test", "tune", "buttons", "settings", "display", "tray", "onshape", "agreement", "support", "desk"):
             with self.subTest(command=command):
                 self.assertIn("spacemouse", self.run_command(command, "--help"))
@@ -104,9 +116,21 @@ class LauncherTest(unittest.TestCase):
                     reply.return_value = struct.pack("=6i", device_type, 0, 0, 0, 0, 0), 0
                     self.assertEqual(detect_model(), model)
 
+    def test_doctor_uses_device_type_when_driver_name_is_empty(self):
+        with (
+            patch("driver.send_request"),
+            patch("driver.receive_reply", return_value=(b"", 0)),
+            patch("driver.request", return_value=(0x209, 0, 0, 0, 0, 0)) as request,
+            patch("builtins.print") as output,
+        ):
+            self.assertEqual(show_device(None), 0)
+            request.assert_called_once_with(None, DEVICE_TYPE)
+            output.assert_called_once_with("Detected by spacenavd: SpacePilot Pro")
+
     def test_launcher_starts_and_reuses_enabled_bridge_service(self):
         self.write_bridge_unit()
         Path(self.env["HOME"]).mkdir()
+        self.stub_command("uname", "printf 'Linux\\n'")
         self.stub_command("curl", 'test -f "$HOME/bridge-started"')
         self.stub_command("systemctl", """
 case "$*" in
@@ -119,8 +143,113 @@ esac
             self.assertIn("Onshape bridge is running", self.run_command("onshape", "--no-browser"))
         self.assertEqual((Path(self.env["HOME"]) / "bridge-started").read_text(), "started\n")
 
+    def test_freebsd_launcher_starts_the_autostart_bridge(self):
+        Path(self.env["HOME"]).mkdir()
+        self.stub_command("uname", "printf 'FreeBSD\\n'")
+        self.stub_command("curl", 'test -f "$HOME/bridge-started"')
+        python = Path(self.env["XDG_DATA_HOME"]) / "spacemouse/uv-tools/spacenav-ws/bin/python"
+        python.parent.mkdir(parents=True)
+        python.touch(mode=0o755)
+        self.stub_command("daemon", """
+while [ "$1" != -- ]; do shift; done
+shift
+test "$1" = "$XDG_DATA_HOME/spacemouse/uv-tools/spacenav-ws/bin/python" || exit 1
+printf 'started\\n' >> "$HOME/bridge-started"
+""")
+        autostart = Path(self.env["XDG_CONFIG_HOME"]) / "autostart/spacemouse-bridge.desktop"
+        autostart.parent.mkdir(parents=True)
+        autostart.write_text("# Installed by Akita SpaceMouse\n[Desktop Entry]\n")
+        for _ in range(2):
+            self.assertIn("Onshape bridge is running", self.run_command("onshape", "--no-browser"))
+        self.assertEqual((Path(self.env["HOME"]) / "bridge-started").read_text(), "started\n")
+
+    def test_freebsd_checksum_uses_native_sha256(self):
+        self.stub_command("uname", "printf 'FreeBSD\\n'")
+        self.stub_command("sha256sum", "exit 1")
+        self.stub_command("sha256", '[ "$1" = -q ] && [ -f "$2" ] && printf "test-checksum\\n"')
+        archive = self.stub_bin.parent / "driver.tar.gz"
+        archive.touch()
+        for checksum, expected in (("test-checksum", 0), ("wrong-checksum", 1)):
+            with self.subTest(checksum=checksum):
+                result = subprocess.run(
+                    ["bash", "-c", 'source "$1"; verify_sha256 "$2" "$3"', "bash",
+                     ROOT / "service.sh", checksum, archive],
+                    env=self.env, check=False, timeout=10,
+                )
+                self.assertEqual(result.returncode, expected)
+
+    @unittest.skipUnless(sys.platform.startswith("freebsd"), "Requires FreeBSD daemon(8)")
+    def test_freebsd_tray_stop_waits_for_the_child(self):
+        with tempfile.TemporaryDirectory() as fixture:
+            app = Path(fixture)
+            for file in ("spacemouse", "service.sh"):
+                shutil.copy2(ROOT / file, app / file)
+            (app / "tray.py").write_text("""
+import os
+from pathlib import Path
+import signal
+import sys
+from time import sleep
+
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+Path(__file__).with_name("child.pid").write_text(str(os.getpid()))
+sleep(60)
+""")
+            command = [app / "spacemouse", "service"]
+            pidfile = app / "child.pid"
+            try:
+                subprocess.run([*command, "start", "tray"], env=self.env, check=True, timeout=10)
+                deadline = monotonic() + 5
+                while not (pidfile.is_file() and pidfile.stat().st_size) and monotonic() < deadline:
+                    sleep(0.05)
+                pid = int(pidfile.read_text())
+                subprocess.run([*command, "start", "tray"], env=self.env, check=True, timeout=10)
+                self.assertEqual(int(pidfile.read_text()), pid)
+            finally:
+                subprocess.run([*command, "stop", "tray"], env=self.env, check=True, timeout=15)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)
+
+    @unittest.skipIf(os.geteuid() == 0, "Uninstall requires a desktop user")
+    def test_freebsd_uninstall_removes_autostart_and_venv(self):
+        app = Path(self.env["XDG_DATA_HOME"]) / "spacemouse"
+        tool = app / "uv-tools" / "spacenav-ws"
+        tool.mkdir(parents=True)
+        (tool / ".spacemouse-venv").write_text("venv\n")
+        shutil.copy2(ROOT / "spacemouse", app / "spacemouse")
+        launcher = Path(self.env["HOME"]) / ".local/bin/spacemouse"
+        launcher.parent.mkdir(parents=True)
+        launcher.symlink_to(app / "spacemouse")
+        (app / ".installed").touch()
+        autostart = Path(self.env["XDG_CONFIG_HOME"]) / "autostart"
+        autostart.mkdir(parents=True)
+        bridge = autostart / "spacemouse-bridge.desktop"
+        tray = autostart / "spacemouse-tray.desktop"
+        for desktop in (bridge, tray):
+            desktop.write_text("# Installed by Akita SpaceMouse\n[Desktop Entry]\n")
+        self.stub_command("uname", "printf 'FreeBSD\\n'")
+        self.stub_command("systemctl", 'printf "%s\\n" "$*" >> "$HOME/systemctl.log"; exit 1')
+        profile = Path(self.env["XDG_CONFIG_HOME"]) / "spacemouse" / "buttons.json"
+        self.run_command("buttons", "--model", "spacepilot-pro", "set", "key-1", "fit")
+
+        preview = self.run_command("uninstall", "--dry-run")
+        self.assertIn("Dry run", preview)
+        self.assertIn(str(bridge), preview)
+        self.assertIn(str(tray), preview)
+        self.assertTrue(bridge.is_file())
+        self.assertFalse((Path(self.env["HOME"]) / "systemctl.log").exists())
+
+        self.run_command("uninstall")
+        self.assertFalse(bridge.exists())
+        self.assertFalse(tray.exists())
+        self.assertFalse(launcher.is_symlink())
+        self.assertFalse(tool.exists())
+        self.assertTrue(profile.is_file())
+        self.assertFalse((Path(self.env["HOME"]) / "systemctl.log").exists())
+
     @unittest.skipIf(os.geteuid() == 0, "Uninstall requires a desktop user")
     def test_uninstall_preview_and_profile_retention(self):
+        self.stub_command("uname", "printf 'Linux\\n'")
         app = Path(self.env["XDG_DATA_HOME"]) / "spacemouse"
         store = app / "uv-tools"
         tool = store / "spacenav-ws"

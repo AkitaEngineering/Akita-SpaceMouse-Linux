@@ -15,6 +15,7 @@ PACKET = struct.Struct("=8i")
 PROTOCOL_V1 = struct.pack("=I", 0x7FAA5501)
 SET_EVENT_MASK = 0x1003
 DEVICE_NAME = 0x2000
+DEVICE_TYPE = 0x2005
 SET_SENSITIVITY, GET_SENSITIVITY = 0x3000, 0x3001
 SET_AXIS_SENSITIVITY, GET_AXIS_SENSITIVITY = 0x3002, 0x3003
 SET_DEAD_ZONE, GET_DEAD_ZONE = 0x3004, 0x3005
@@ -79,7 +80,14 @@ def show_device(connection):
         remaining &= 0xFFFF
         name.extend(data[: min(remaining, len(data))])
         if remaining <= len(data):
-            print(f"Detected by spacenavd: {name.decode(errors='replace').strip()}")
+            label = name.decode(errors="replace").strip()
+            if not label:
+                # The FreeBSD USB backend can report a type without a name.
+                from button_profiles import DEVICE_MODELS, MODEL_NAMES
+
+                device_type, *_ = request(connection, DEVICE_TYPE)
+                label = MODEL_NAMES.get(DEVICE_MODELS.get(device_type), "unnamed 3Dconnexion device")
+            print(f"Detected by spacenavd: {label}")
             return 0
 
 

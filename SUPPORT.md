@@ -12,17 +12,19 @@ That command reports:
 
 - the local launcher log, `~/.local/state/spacemouse/spacemouse.log`
 - the bridge crash log, `~/.local/state/spacemouse/crash.log`
-- whether `journalctl -u spacenavd.service` is readable
-- whether `coredumpctl` lists a core dump for spacenavd, spacemouse, or the Onshape bridge
+- whether the spacenavd driver log is readable. On Linux that is `journalctl -u spacenavd.service`. On FreeBSD the bundle checks `/var/log/spnavd.log` and the matching lines from `/var/log/messages`
+- whether `coredumpctl` lists a core dump for spacenavd, spacemouse, or the Onshape bridge. On FreeBSD the bundle lists matching files under `/var/crash` instead
 - whether a service agreement is installed
 
 The launcher log records bridge start, client connect and disconnect, and a failed connection to spacenavd. The crash log receives a Python fatal-error dump when the bridge process hits a low-level crash. Those files start empty until the bridge has run on that version.
 
-The spacenavd journal is the driver log. On a desktop where the user can read the system journal, the bundle copies the last 400 lines. If journalctl cannot read the unit, the bundle says so.
+The spacenavd driver log is included when it is readable. On Linux the bundle copies the last 400 journal lines. On FreeBSD it copies up to 400 lines from each readable driver log.
 
 ## Bridge, tray, and LCD service logs
 
 Run these commands as the desktop user to inspect the services from the current boot.
+
+On Linux:
 
 ```sh
 spacemouse doctor
@@ -30,6 +32,16 @@ journalctl --user -u spacemouse-bridge.service -b
 journalctl --user -u spacemouse-tray.service -b
 journalctl --user -u spacemouse-lcd.service -b
 ```
+
+On FreeBSD:
+
+```sh
+spacemouse doctor
+service spacenavd status
+service akita_spacenavd status
+```
+
+The bridge, tray, and LCD write `~/.local/state/spacemouse/bridge.log`, `tray.log`, and `lcd.log`.
 
 Include the relevant excerpt when reporting an issue with the tray, LCD stream, or bridge startup. For browser certificates, Fedora driver socket permissions, and SpacePilot Pro USB access, see the README. [Troubleshooting](README.md#troubleshooting)
 

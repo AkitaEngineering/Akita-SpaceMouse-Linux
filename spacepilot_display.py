@@ -63,12 +63,20 @@ class DisplayError(RuntimeError):
     pass
 
 
+def load_libusb():
+    # Linux packages ship libusb-1.0.so.0. FreeBSD base provides the same API as libusb.so.
+    error = None
+    for name in ("libusb-1.0.so.0", "libusb.so", "libusb.so.3"):
+        try:
+            return C.CDLL(name)
+        except OSError as caught:
+            error = caught
+    raise DisplayError("libusb is missing. Run ./spacemouse install.") from error
+
+
 @contextmanager
 def open_display():
-    try:
-        usb = C.CDLL("libusb-1.0.so.0")
-    except OSError as error:
-        raise DisplayError("libusb is missing. Run ./spacemouse install.") from error
+    usb = load_libusb()
     usb.libusb_init.argtypes = [C.POINTER(C.c_void_p)]
     usb.libusb_exit.argtypes, usb.libusb_exit.restype = [C.c_void_p], None
     usb.libusb_open_device_with_vid_pid.argtypes = [C.c_void_p, C.c_uint16, C.c_uint16]

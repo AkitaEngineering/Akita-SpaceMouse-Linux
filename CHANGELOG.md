@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Install and run on FreeBSD 14 or newer. The installer uses pkg, an rc service for spacenavd, and desktop autostart for the bridge and tray. NumPy and SciPy come from pkg when those packages are new enough for the bridge.
 - Start the Onshape bridge and KDE Plasma UFO tray automatically at sign-in.
 - Use the GTK 4 settings app to save button mappings and motion speed by model for SpaceMouse, SpacePilot, and SpaceNavigator devices.
 - Show live Onshape controls, pinned Onshape or FreeCAD snapshots, and optional KDE notifications on the SpacePilot Pro LCD.

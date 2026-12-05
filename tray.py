@@ -1,8 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """KDE StatusNotifierItem for SpaceMouse settings and the LCD stream."""
 
+import os
 from pathlib import Path
+import ssl
+import subprocess
 import sys
+import urllib.error
+import urllib.request
 
 try:
     import gi
@@ -21,6 +26,42 @@ SYSTEMD = "org.freedesktop.systemd1"
 BRIDGE_UNIT = "spacemouse-bridge.service"
 LCD_UNIT = "spacemouse-lcd.service"
 LCD_RUNNING = ("active", "activating", "reloading")
+BRIDGE_URL = "https://127.51.68.120:8181/3dconnexion/nlproxy"
+
+
+def on_freebsd():
+    return sys.platform.startswith("freebsd")
+
+
+def state_directory():
+    root = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local/state")
+    return Path(root) / "spacemouse"
+
+
+def pid_alive(name):
+    # Keep this in step with service_pidfile in service.sh.
+    pidfile = state_directory() / f"{name}.supervisor.pid"
+    try:
+        return subprocess.run(
+            ["/usr/bin/pgrep", "-q", "-L", "-F", str(pidfile)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ).returncode == 0
+    except OSError:
+        return False
+
+
+def bridge_accepts_clients():
+    context = ssl._create_unverified_context()
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=context),
+    )
+    try:
+        with opener.open(BRIDGE_URL, timeout=1) as response:
+            return response.status < 400
+    except urllib.error.HTTPError as error:
+        return error.code < 400
+    except (OSError, ValueError):
+        return False
 
 
 def unit_proxy(path, interface):
@@ -36,10 +77,14 @@ def unit_state(unit):
 
 class SpaceMouseTray:
     def __init__(self):
-        self.manager = unit_proxy("/org/freedesktop/systemd1", "Manager")
-        self.manager.call_sync("Subscribe", None, Gio.DBusCallFlags.NONE, 3000, None)
-        self.bridge = self.get_unit(BRIDGE_UNIT)
-        self.lcd = self.get_unit(LCD_UNIT)
+        self.freebsd = on_freebsd()
+        if self.freebsd:
+            self.manager = None
+        else:
+            self.manager = unit_proxy("/org/freedesktop/systemd1", "Manager")
+            self.manager.call_sync("Subscribe", None, Gio.DBusCallFlags.NONE, 3000, None)
+            self.bridge = self.get_unit(BRIDGE_UNIT)
+            self.lcd = self.get_unit(LCD_UNIT)
 
         self.indicator = Indicator.Indicator.new(
             "akita-spacemouse", "akita-spacemouse", Indicator.IndicatorCategory.HARDWARE,
@@ -86,8 +131,34 @@ class SpaceMouseTray:
         self.indicator.set_secondary_activate_target(settings)
         self.refresh()
         self.indicator.set_status(Indicator.IndicatorStatus.ACTIVE)
-        self.bridge.connect("g-properties-changed", self.refresh)
-        self.lcd.connect("g-properties-changed", self.refresh)
+        if self.freebsd:
+            GLib.timeout_add_seconds(2, self.poll)
+        else:
+            self.bridge.connect("g-properties-changed", self.refresh)
+            self.lcd.connect("g-properties-changed", self.refresh)
+
+    def poll(self):
+        self.refresh()
+        return True
+
+    def service_states(self):
+        if bridge_accepts_clients():
+            bridge = "active"
+        elif pid_alive("bridge"):
+            bridge = "activating"
+        else:
+            bridge = "inactive"
+        lcd = "active" if pid_alive("lcd") else "inactive"
+        return bridge, lcd
+
+    def service_command(self, *args):
+        completed = subprocess.run(
+            [str(APP_DIR / "spacemouse"), "service", *args],
+            check=False, text=True, capture_output=True, timeout=20,
+        )
+        if completed.returncode != 0:
+            detail = (completed.stderr or completed.stdout).strip()
+            raise OSError(detail or f"spacemouse service exited {completed.returncode}.")
 
     def get_unit(self, name):
         response = self.manager.call_sync(
@@ -96,8 +167,11 @@ class SpaceMouseTray:
         return unit_proxy(response.unpack()[0], "Unit")
 
     def refresh(self, *_args):
-        bridge = unit_state(self.bridge)
-        lcd = unit_state(self.lcd)
+        if self.freebsd:
+            bridge, lcd = self.service_states()
+        else:
+            bridge = unit_state(self.bridge)
+            lcd = unit_state(self.lcd)
         self.bridge_status.set_label(f"Onshape bridge: {bridge}")
         self.lcd_status.set_label(f"LCD stream: {lcd}")
         self.lcd_toggle.set_label("Stop LCD" if lcd in LCD_RUNNING else "Start LCD")
@@ -111,6 +185,16 @@ class SpaceMouseTray:
 
     def open_settings(self, _item, *args):
         self.error_status.hide()
+        if self.freebsd:
+            try:
+                subprocess.Popen(
+                    [sys.executable, "-B", str(APP_DIR / "settings.py"), *args],
+                    start_new_session=True, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+            except OSError as error:
+                self.show_error(f"Could not open SpaceMouse Settings. {error}")
+            return
         try:
             Gio.Subprocess.new(
                 ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--",
@@ -121,6 +205,18 @@ class SpaceMouseTray:
 
     def change_lcd(self, method):
         self.error_status.hide()
+        if self.freebsd:
+            try:
+                if method == "StopUnit":
+                    self.service_command("stop", "lcd")
+                else:
+                    if method == "RestartUnit":
+                        self.service_command("stop", "lcd")
+                    self.service_command("start", "lcd")
+            except (OSError, subprocess.TimeoutExpired) as error:
+                self.show_error(f"LCD command failed. {error}")
+            self.refresh()
+            return
         self.manager.call(method, GLib.Variant("(ss)", (LCD_UNIT, "replace")),
                           Gio.DBusCallFlags.NONE, 3000, None, self.lcd_command_finished)
 
@@ -131,8 +227,11 @@ class SpaceMouseTray:
             self.show_error(f"LCD command failed. {error.message}")
 
     def toggle_lcd(self, _item):
-        running = unit_state(self.lcd) in LCD_RUNNING
-        self.change_lcd("StopUnit" if running else "StartUnit")
+        if self.freebsd:
+            _bridge, lcd = self.service_states()
+        else:
+            lcd = unit_state(self.lcd)
+        self.change_lcd("StopUnit" if lcd in LCD_RUNNING else "StartUnit")
 
     def toggle_notifications(self, item):
         self.error_status.hide()
@@ -143,7 +242,11 @@ class SpaceMouseTray:
                 item.set_active(notifications_enabled())
             self.show_error(f"Could not save the LCD notification setting. {error}")
             return
-        if unit_state(self.lcd) in LCD_RUNNING:
+        if self.freebsd:
+            _bridge, lcd = self.service_states()
+        else:
+            lcd = unit_state(self.lcd)
+        if lcd in LCD_RUNNING:
             self.change_lcd("RestartUnit")
 
 

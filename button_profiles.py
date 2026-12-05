@@ -12,10 +12,9 @@ import struct
 import sys
 from tempfile import NamedTemporaryFile
 
-from driver import PACKET, SOCKET_PATH, enable_requests, receive, receive_reply, send_request
+from driver import DEVICE_TYPE, PACKET, SOCKET_PATH, enable_requests, receive, receive_reply, send_request
 
 
-DEVICE_TYPE = 0x2005
 # Device type numbers from spacenavd's src/proto.h.
 DEVICE_MODELS = {
     0x103: "spacemouse-classic",  # Serial Magellan SpaceMouse

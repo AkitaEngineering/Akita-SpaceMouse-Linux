@@ -1,0 +1,16 @@
+sku,service,billing_region,currency,unit_price_before_tax,term,workstation_cap,included_minutes
+ASM-SET-1-US,"Remote setup, one workstation, up to 45 minutes",US,USD,109.00,the service date,1,45
+ASM-SET-1-CA,"Remote setup, one workstation, up to 45 minutes",CA,CAD,149.00,the service date,1,45
+ASM-SET-1-EU,"Remote setup, one workstation, up to 45 minutes",EU,EUR,99.00,the service date,1,45
+ASM-SUP-H-US,"On-demand troubleshooting, one hour",US,USD,149.00,12 months,no cap,60
+ASM-SUP-H-CA,"On-demand troubleshooting, one hour",CA,CAD,169.00,12 months,no cap,60
+ASM-SUP-H-EU,"On-demand troubleshooting, one hour",EU,EUR,119.00,12 months,no cap,60
+ASM-FLT-5-US,"Fleet pilot, up to five workstations",US,USD,499.00,90 days,5,not capped
+ASM-FLT-5-CA,"Fleet pilot, up to five workstations",CA,CAD,649.00,90 days,5,not capped
+ASM-FLT-5-EU,"Fleet pilot, up to five workstations",EU,EUR,449.00,90 days,5,not capped
+ASM-ROL-1-US,"Assisted rollout, one additional workstation",US,USD,39.00,90 days,1,not capped
+ASM-ROL-1-CA,"Assisted rollout, one additional workstation",CA,CAD,49.00,90 days,1,not capped
+ASM-ROL-1-EU,"Assisted rollout, one additional workstation",EU,EUR,39.00,90 days,1,not capped
+ASM-SUB-10-US,"Monthly team support, up to ten workstations",US,USD,149.00,one calendar month,10,60
+ASM-SUB-10-CA,"Monthly team support, up to ten workstations",CA,CAD,199.00,one calendar month,10,60
+ASM-SUB-10-EU,"Monthly team support, up to ten workstations",EU,EUR,139.00,one calendar month,10,60

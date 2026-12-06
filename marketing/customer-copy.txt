@@ -1,0 +1,54 @@
+AKITA SPACEMOUSE FOR LINUX
+
+Product listing
+
+Use a compatible 3Dconnexion SpaceMouse to pan, zoom and orbit in Onshape on Linux or FreeBSD. Set the navigation speed for your device and map physical buttons to Fit view, isometric or rotation lock. With SpacePilot Pro, the LCD can show live navigation settings or a pinned CAD snapshot.
+
+The open-source Community Edition is free under GPL-3.0-only. Akita Engineering also offers paid remote setup, fleet deployment and support for Linux workstations.
+
+Download the Community Edition
+https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases
+
+View service pricing
+https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/COMMERCIAL.md
+
+
+Launch email
+
+Subject: Use your SpaceMouse in Onshape on Linux
+
+Hi [First name],
+
+Akita SpaceMouse for Linux lets you pan, zoom and orbit Onshape Part Studios and Assemblies with a compatible 3Dconnexion device. Set the speed for your device and map the buttons you use most.
+
+The Community Edition is free to install on any number of compatible Linux or FreeBSD workstations. Start with the install guide.
+https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux#quick-start
+
+If you’d like help getting a Linux workstation running or setting up a team, reply with your billing country, Linux distribution and version, browser, device models and workstation count. We’ll quote setup, a fleet pilot or ongoing support for your configuration.
+
+Akita Engineering
+info@akitaengineering.com
+
+
+LinkedIn post
+
+Use your SpaceMouse in Onshape on Linux. Pan, zoom and orbit Part Studios or Assemblies, set the speed for your device and map the buttons you reach for every day.
+
+Akita SpaceMouse for Linux is free and open source. The Community Edition also runs on FreeBSD. If your team wants help with a Linux setup or rollout, Akita Engineering offers paid remote services.
+
+Get started with the install guide.
+https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux#quick-start
+
+
+Reply to a fleet enquiry
+
+Subject: Akita SpaceMouse fleet pilot
+
+Hi [First name],
+
+We can pilot Akita SpaceMouse for Linux on up to five workstations that share one Linux distribution and browser. The pilot includes a verified Onshape setup on that configuration, a shared button profile, and a rollout and rollback guide. Once the pilot is complete, your team can use the guide or ask us to set up additional matching workstations.
+
+To prepare a quote, please send your billing country, Linux distribution and version, browser, 3Dconnexion device models and the total number of workstations.
+
+Akita Engineering
+info@akitaengineering.com

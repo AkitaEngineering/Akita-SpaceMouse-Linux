@@ -3,108 +3,264 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Use a 3Dconnexion SpaceMouse to pan, zoom and orbit in Onshape on Linux or FreeBSD. Install the free Community Edition or get remote setup and support from Akita Engineering.">
-  <meta name="theme-color" content="#071719">
-  <title>Akita SpaceMouse for Linux | Onshape 3D Navigation</title>
+  <title>Akita SpaceMouse for Linux | Onshape Downloads</title>
+  <meta name="description" content="Download Akita SpaceMouse, a free 3Dconnexion bridge for Onshape. Pan, zoom and orbit on Linux, check device compatibility, and try FreeBSD support from source.">
+  <meta name="keywords" content="Akita SpaceMouse, 3Dconnexion, SpaceMouse Linux, Onshape Linux, Onshape 3D mouse, SpacePilot Pro LCD, FreeBSD SpaceMouse, SpaceNavigator, spacenavd, 6DoF CAD">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#f7f5ef">
+  <link rel="canonical" href="https://akitaengineering.github.io/Akita-SpaceMouse-Linux/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Akita SpaceMouse">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:url" content="https://akitaengineering.github.io/Akita-SpaceMouse-Linux/">
+  <meta property="og:title" content="Akita SpaceMouse for Linux | Onshape Downloads">
+  <meta property="og:description" content="Use a 3Dconnexion SpaceMouse, SpacePilot or SpaceNavigator with Onshape. Get the free Linux release, explore FreeBSD support, and find the setup guide.">
+  <meta property="og:image" content="https://akitaengineering.github.io/Akita-SpaceMouse-Linux/assets/cad-orbit.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1536">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="A machined bearing housing with guides illustrating pan, zoom and orbit in CAD.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/akita-spacemouse.png">
   <link rel="preload" href="assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" type="text/plain" title="Akita SpaceMouse project index" href="llms.txt">
+  <script src="copy.js" defer></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://akitaengineering.github.io/Akita-SpaceMouse-Linux/#website",
+          "url": "https://akitaengineering.github.io/Akita-SpaceMouse-Linux/",
+          "name": "Akita SpaceMouse for Linux",
+          "inLanguage": "en-CA",
+          "publisher": { "@id": "https://akitalabs.ca/#organization" }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://akitaengineering.github.io/Akita-SpaceMouse-Linux/#software",
+          "url": "https://akitaengineering.github.io/Akita-SpaceMouse-Linux/",
+          "name": "Akita SpaceMouse for Linux",
+          "description": "An open-source bridge for using a 3Dconnexion SpaceMouse, SpacePilot or SpaceNavigator in Onshape on a systemd-based Linux desktop.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Linux",
+          "softwareVersion": "1.0.3",
+          "datePublished": "2026-11-22",
+          "downloadUrl": "https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases/download/v1.0.3/Akita-SpaceMouse-Linux-v1.0.3.tar.gz",
+          "releaseNotes": "https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases/tag/v1.0.3",
+          "license": "https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/LICENSE",
+          "image": "https://akitaengineering.github.io/Akita-SpaceMouse-Linux/assets/akita-spacemouse.png",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD" },
+          "mainEntityOfPage": "https://akitaengineering.github.io/Akita-SpaceMouse-Linux/"
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://akitalabs.ca/#organization",
+          "name": "Akita Labs Inc.",
+          "url": "https://akitalabs.ca/",
+          "email": "info@akitalabs.ca",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "4551 Zimmerman Ave",
+            "addressLocality": "Niagara Falls",
+            "addressRegion": "ON",
+            "addressCountry": "CA"
+          }
+        }
+      ]
+    }
+  </script>
 </head>
-<body>
+<body id="top">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top" id="top">
+  <header class="site-header">
     <div class="wrap nav">
-      <a class="brand" href="#top"><img src="assets/akita-spacemouse.png" width="38" height="38" alt="">Akita SpaceMouse</a>
+      <a class="brand" href="#top">
+        <img src="assets/akita-spacemouse.png" width="40" height="40" alt="">
+        Akita SpaceMouse
+      </a>
       <nav aria-label="Main navigation">
-        <a href="#features">Features</a>
+        <a href="#setup">Setup</a>
         <a href="#compatibility">Compatibility</a>
-        <a href="#pricing">Pricing</a>
+        <a href="#features">Screenshots</a>
       </nav>
-      <a class="nav-action" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases">Download</a>
+      <a class="button button-outline nav-download" href="#download">Download <span aria-hidden="true">↓</span></a>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-layout">
-        <div class="hero-copy">
-          <p class="eyebrow">Akita Engineering · Community Edition</p>
-          <h1 id="hero-title">Use your SpaceMouse <span>in <em>Onshape</em></span> <span>on Linux.</span></h1>
-          <p>Pan, zoom and orbit your Part Studios and Assemblies with a compatible 3Dconnexion device. Also available for FreeBSD.</p>
-          <div class="actions">
-            <a class="button primary" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases">Download free</a>
-            <a class="button outline" href="#pricing">See paid services</a>
-          </div>
-          <p class="hero-note">Open source · GPL-3.0-only · No account required</p>
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="label">Open-source Onshape bridge</p>
+        <h1 id="hero-title">SpaceMouse <span>for Linux</span></h1>
+        <p class="lede">Pan, zoom and orbit in Onshape with your 3Dconnexion SpaceMouse, SpacePilot or SpaceNavigator.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#download">Download for Linux <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="#setup">Setup guide <span aria-hidden="true">↗</span></a>
         </div>
-        <figure class="hero-visual">
-          <img src="assets/cad-orbit.webp" width="1536" height="1024" alt="Illustrated machined bearing housing surrounded by guides for pan, zoom and orbit.">
-          <figcaption>Six degrees of freedom <span>CAD illustration</span></figcaption>
-        </figure>
+        <p class="hero-note">Free Community Edition <span aria-hidden="true">·</span> GPL-3.0-only</p>
+      </div>
+      <figure class="hero-art">
+        <img src="assets/cad-orbit.webp" width="1536" height="1024" alt="A machined bearing housing with guides illustrating pan, zoom and orbit in CAD." fetchpriority="high">
+        <figcaption>Six degrees of freedom <span>CAD illustration</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="section release-section" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="download-title">Download Akita SpaceMouse</h2>
+          <a class="text-link" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases">All releases <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="release-grid">
+          <article class="release-card release-stable">
+            <p class="label">Stable release <span class="version">v1.0.3</span></p>
+            <h3>Linux Community Edition</h3>
+            <p>Get the Onshape bridge, motion tuning and command-line button profiles for supported Linux desktops.</p>
+            <div class="actions">
+              <a class="button button-primary" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases/download/v1.0.3/Akita-SpaceMouse-Linux-v1.0.3.tar.gz">Download .tar.gz <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases/download/v1.0.3/SHA256SUMS">SHA-256 checksums</a>
+            </div>
+            <p class="release-note">Released <time datetime="2026-11-22">November 22, 2026</time> <span aria-hidden="true">·</span> <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases/tag/v1.0.3">Release notes</a></p>
+          </article>
+          <article class="release-card">
+            <p class="label">Development build</p>
+            <h3>Linux and FreeBSD</h3>
+            <p>Use the current source for FreeBSD 14+, GTK 4 settings, KDE Plasma tray controls and the SpacePilot Pro LCD features shown below.</p>
+            <div class="actions">
+              <a class="button button-outline" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/archive/refs/heads/main.zip">Download source .zip <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux">Browse source <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="release-note">Source snapshot from the current <code>main</code> branch.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="features" id="features" aria-labelledby="feature-title">
-      <div class="wrap feature-layout">
+    <section class="section wrap setup" id="setup" aria-labelledby="setup-title">
+      <div class="setup-copy">
+        <h2 id="setup-title">Set up Onshape</h2>
+        <ol class="steps">
+          <li><strong>Plug in and extract.</strong> Connect your 3D mouse. If you downloaded the stable release, save <code>SHA256SUMS</code> beside the archive and run <code>sha256sum -c SHA256SUMS</code> before extracting.</li>
+          <li><strong>Install and test.</strong> From the extracted folder, run the commands shown here as your desktop user. The installer sets up <code>spacenavd</code> and the local browser bridge.</li>
+          <li><strong>Connect the browser.</strong> Open the <a href="https://127.51.68.120:8181">local motion test</a> in your Onshape browser profile and accept the certificate for that address. Enable the <a href="https://github.com/RmStorm/spacenav-ws#usage">Onshape Linux userscript</a> and reload your Part Studio or Assembly.</li>
+        </ol>
+        <a class="text-link" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#onshape-setup">Full Onshape setup guide <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="setup-aside">
+        <div class="terminal">
+          <div class="terminal-header">
+            <span>Terminal</span>
+            <button class="copy-button" data-copy="install-commands" type="button" hidden>Copy commands</button>
+          </div>
+          <pre><code id="install-commands">./spacemouse install
+./spacemouse doctor
+./spacemouse</code></pre>
+          <p class="copy-status" role="status"></p>
+        </div>
+        <p class="setup-note"><strong>On FreeBSD</strong>, install Bash and Git first with <code>pkg install bash git</code> as root. Use the development build and follow the <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#freebsd">FreeBSD setup guide</a>.</p>
+      </div>
+    </section>
+
+    <section class="section screenshots-section" id="features" aria-labelledby="screenshots-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="screenshots-title">Akita SpaceMouse screenshots</h2>
+          <p>From the current development build.</p>
+        </div>
+        <div class="screenshot-grid">
+          <figure class="screenshot">
+            <a class="screenshot-image" href="assets/onshape-controls.png">
+              <img src="assets/onshape-controls.png" width="670" height="620" loading="lazy" alt="Open the full-size GTK 4 settings screenshot showing a SpacePilot Pro profile at 0.50 speed with buttons mapped to Isometric, Fit view, Top and Toggle rotation.">
+            </a>
+            <figcaption>
+              <h3>Onshape button mapping</h3>
+              <p>Set motion speed by device and put your most-used CAD views on physical buttons.</p>
+            </figcaption>
+          </figure>
+          <figure class="screenshot">
+            <a class="screenshot-image" href="assets/spacepilot-pro-cad-snapshot-settings.png">
+              <img src="assets/spacepilot-pro-cad-snapshot-settings.png" width="500" height="517" loading="lazy" alt="Open the full-size SpacePilot Pro LCD snapshot dialog with a pinned FreeCAD bracket and controls to pin an image, capture a region or clear the snapshot.">
+            </a>
+            <figcaption>
+              <h3>Pin a CAD snapshot</h3>
+              <p>Put an Onshape viewport capture or an exported FreeCAD view on your SpacePilot Pro LCD.</p>
+            </figcaption>
+          </figure>
+          <figure class="screenshot lcd-screenshot">
+            <a class="screenshot-image" href="assets/spacepilot-pro-lcd-previews.png">
+              <img src="assets/spacepilot-pro-lcd-previews.png" width="992" height="256" loading="lazy" alt="Open full-size SpacePilot Pro LCD previews of live navigation speed and locks, a pinned FreeCAD bracket and a KDE Plasma notification.">
+            </a>
+            <figcaption>
+              <h3>SpacePilot Pro LCD previews</h3>
+              <p>See navigation speed and rotation locks at a glance, or opt into brief KDE Plasma notifications. Each sample frame is rendered at 320 × 240 pixels.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap compatibility" id="compatibility" aria-labelledby="compatibility-title">
+      <div class="compatibility-intro">
+        <h2 id="compatibility-title">Will it work with my setup?</h2>
+        <p>The project was tested with a physical SpacePilot Pro on CachyOS, using KDE Plasma on Wayland and Onshape in Chromium.</p>
+        <a class="text-link" href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#supported-3dconnexion-devices">Full device list <span aria-hidden="true">↗</span></a>
+      </div>
+      <dl class="requirements">
         <div>
-          <p class="eyebrow">Controls</p>
-          <h2 id="feature-title">Set up the controls you reach for every day.</h2>
-          <dl class="feature-list">
-            <div>
-              <dt>Motion tuned to your device</dt>
-              <dd>Set the navigation speed for each device model.</dd>
-            </div>
-            <div>
-              <dt>Views on physical buttons</dt>
-              <dd>Map buttons to Fit view, isometric and standard views, rotation lock and more.</dd>
-            </div>
-            <div>
-              <dt>Live status on SpacePilot Pro</dt>
-              <dd>See speed and locks on the LCD or pin a CAD snapshot from Onshape or FreeCAD.</dd>
-            </div>
-          </dl>
+          <dt>Linux desktop</dt>
+          <dd>Arch Linux, CachyOS, Debian, Ubuntu, Fedora Workstation and compatible distributions with systemd. You’ll need internet access and permission to install packages.</dd>
         </div>
-        <figure class="settings">
-          <img src="assets/onshape-controls.png" alt="The Onshape controls settings app showing a SpacePilot Pro profile, speed adjustment and button mappings." width="670" height="620" loading="lazy">
-          <figcaption>Onshape controls · SpacePilot Pro profile</figcaption>
-        </figure>
-      </div>
+        <div>
+          <dt>FreeBSD desktop</dt>
+          <dd>FreeBSD 14 or later with <code>pkg</code>. Use the current development build.</dd>
+        </div>
+        <div>
+          <dt>3Dconnexion devices</dt>
+          <dd>The stable release has dedicated SpaceMouse Pro and SpacePilot Pro profiles and a generic profile for other supported 6DoF devices. The development build adds named profiles for more SpaceMouse, SpacePilot and SpaceNavigator models.</dd>
+        </div>
+        <div>
+          <dt>Onshape in your browser</dt>
+          <dd>Use the same browser profile for the local bridge test and the Onshape userscript. If prompted, allow Onshape access to the local bridge.</dd>
+        </div>
+      </dl>
     </section>
 
-    <section class="compatibility" id="compatibility" aria-labelledby="compat-title">
-      <div class="wrap">
-        <p class="eyebrow">Compatibility</p>
-        <h2 id="compat-title">Check your workstation and device.</h2>
-        <div class="compat-layout">
-          <div>
-            <h3>Desktop</h3>
-            <p>Desktop Linux with systemd, including Arch, CachyOS, Debian, Ubuntu and Fedora Workstation. The Community Edition also supports FreeBSD 14 or newer.</p>
-          </div>
-          <div>
-            <h3>3Dconnexion devices</h3>
-            <p>Device profiles include SpaceMouse Compact, Wireless and Pro models, SpacePilot and SpacePilot Pro, and SpaceNavigator. Other compatible six-axis devices can use the generic profile.</p>
-          </div>
-          <div>
-            <h3>Browser setup</h3>
-            <p>Set up the local bridge and Onshape userscript in the browser profile you use for Onshape.</p>
+    <section class="section help-section" id="support" aria-labelledby="support-title">
+      <div class="wrap help-grid">
+        <div>
+          <h2 id="support-title">Common questions</h2>
+          <div class="questions">
+            <details>
+              <summary>Why doesn’t my SpaceMouse move the Onshape view?</summary>
+              <p>Run <code>spacemouse doctor</code>, then <code>spacemouse test</code> and move the cap. If events appear, check the local test page, the certificate and the userscript in your Onshape browser profile. Reload the document and click the viewport. See the <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#troubleshooting">troubleshooting guide</a> for driver and device checks.</p>
+            </details>
+            <details>
+              <summary>Can I install it on multiple workstations?</summary>
+              <p>Yes. The Community Edition is free under GPL-3.0-only. Install it on any number of compatible workstations without an Akita account or licence key.</p>
+            </details>
+            <details>
+              <summary>Where do diagnostic logs go?</summary>
+              <p><code>spacemouse support bundle</code> writes a local archive. You can review it before sending it to support. See the <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/SUPPORT.md">support guide</a> for what’s included.</p>
+            </details>
           </div>
         </div>
-        <div class="text-links">
-          <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux#supported-3dconnexion-devices">View the full device list</a>
-          <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux#quick-start">Read the install guide</a>
-        </div>
+        <aside class="support-card" id="pricing" aria-labelledby="pricing-title">
+          <h3 id="pricing-title">Setup and support for teams</h3>
+          <p>Akita Engineering offers paid remote setup, fleet deployment and ongoing support for business customers on Linux.</p>
+          <div class="actions" id="quote">
+            <a class="button button-primary" href="mailto:info@akitaengineering.com?subject=Akita%20SpaceMouse%20service%20quote&amp;body=Billing%20country%3A%0D%0ALinux%20distribution%20and%20version%3A%0D%0ABrowser%3A%0D%0ADevice%20models%3A%0D%0AWorkstation%20count%3A%0D%0ARequested%20service%3A">Request a quote</a>
+            <a class="text-link" href="assets/akita-spacemouse-price-guide.pdf">Price guide (PDF)</a>
+          </div>
+          <div class="resource-links">
+            <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/SERVICE-TERMS.md">Service terms</a>
+          </div>
+        </aside>
       </div>
-    </section>
-
-    <section class="pricing" id="pricing" aria-labelledby="pricing-title">
-      <div class="wrap">
-        <div class="section-intro">
-          <div>
-            <p class="eyebrow">Paid services</p>
-            <h2 id="pricing-title">Get help when you need it.</h2>
-          </div>
-          <p>Get one workstation running, pilot a fleet, or arrange ongoing support. Akita Engineering provides these services remotely for business customers on Linux.</p>
-        </div>
+      <details class="wrap pricing-details">
+        <summary>View regional service pricing</summary>
         <fieldset class="region">
           <legend>Billing region</legend>
           <div class="region-options">
@@ -153,54 +309,32 @@
           </table>
         </div>
         <p id="price-note" class="fine">Business prices before tax. Other billing countries are quoted on request. Next-business-day replies follow Ontario business days in the Toronto time zone.</p>
-        <div class="text-links">
-          <a href="#quote">Request a quote</a>
-          <a href="assets/akita-spacemouse-price-guide.pdf">Download the price guide (PDF)</a>
-          <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/SERVICE-TERMS.md">Read the service terms</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="wrap faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Frequently asked questions</h2>
-      <div>
-        <details>
-          <summary>Can I install it on more than one workstation?</summary>
-          <p>Yes. The Community Edition is free under GPL-3.0-only. Install it on any number of compatible workstations without an account or licence key.</p>
-        </details>
-        <details>
-          <summary>What do I need for remote setup?</summary>
-          <p>Have a systemd desktop, internet access, sudo access and the connected 3D mouse ready for the session. Akita sets up Onshape in one browser profile and configures motion and buttons for the device.</p>
-        </details>
-        <details>
-          <summary>What information does support receive?</summary>
-          <p>Support logs stay on your workstation until you create a bundle and send it to Akita. The browser bridge runs locally.</p>
-        </details>
-      </div>
-    </section>
-
-    <section class="contact" id="quote" aria-labelledby="contact-title">
-      <div class="wrap contact-layout">
-        <div>
-          <p class="eyebrow">Akita Engineering · Niagara Falls, Ontario</p>
-          <h2 id="contact-title">Request a quote.</h2>
-          <p>Tell us your billing country, Linux distribution and version, browser, device models, workstation count and the service you want.</p>
-        </div>
-        <div class="contact-actions">
-          <a class="button primary" href="mailto:info@akitaengineering.com?subject=Akita%20SpaceMouse%20service%20quote&amp;body=Billing%20country%3A%0D%0ALinux%20distribution%20and%20version%3A%0D%0ABrowser%3A%0D%0ADevice%20models%3A%0D%0AWorkstation%20count%3A%0D%0ARequested%20service%3A">Email Akita Engineering</a>
-          <span>info@akitaengineering.com</span>
-        </div>
-      </div>
+      </details>
     </section>
   </main>
-  <footer>
-    <div class="wrap footer-layout">
-      <span>Akita SpaceMouse for Linux</span>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
       <div>
-        <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux">Source code</a>
-        <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/SUPPORT.md">Support guide</a>
-        <a href="assets/akita-spacemouse-flyer.pdf">Flyer (PDF)</a>
+        <a class="brand" href="#top">
+          <img src="assets/akita-spacemouse.png" width="40" height="40" alt="">
+          Akita SpaceMouse
+        </a>
+        <p>An Akita Engineering project.</p>
       </div>
+      <nav aria-label="Project resources">
+        <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux">Source code</a>
+        <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/issues">Report an issue</a>
+        <a href="https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/LICENSE">GPL-3.0-only licence</a>
+        <a href="assets/akita-spacemouse-flyer.pdf">Project flyer (PDF)</a>
+      </nav>
+      <address>
+        <strong>Akita Labs Inc.</strong><br>
+        4551 Zimmerman Ave<br>
+        Niagara Falls, ON, Canada<br>
+        <a href="https://akitalabs.ca">akitalabs.ca</a><br>
+        <a href="mailto:info@akitalabs.ca">info@akitalabs.ca</a>
+      </address>
     </div>
   </footer>
 </body>

@@ -4,7 +4,7 @@
 
 **3Dconnexion SpaceMouse support for Onshape on Linux and FreeBSD.** Pan, zoom, and orbit a Part Studio or Assembly with a six-degree-of-freedom (6DoF) 3D mouse.
 
-[Quick start](#quick-start) · [Onshape setup](#onshape-setup) · [Supported devices](#supported-3dconnexion-devices) · [SpacePilot Pro LCD](#spacepilot-pro-lcd) · [Troubleshooting](#troubleshooting)
+[Downloads](https://akitaengineering.github.io/Akita-SpaceMouse-Linux/) · [Quick start](#quick-start) · [Onshape setup](#onshape-setup) · [Supported devices](#supported-3dconnexion-devices) · [SpacePilot Pro LCD](#spacepilot-pro-lcd) · [Troubleshooting](#troubleshooting)
 
 ![GTK 4 SpaceMouse Settings on Linux showing a SpacePilot Pro profile, 0.50 speed, and Onshape button mappings for Isometric, Fit view, Top, and Toggle rotation](docs/images/spacemouse-button-mapping-linux.png)
 

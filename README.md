@@ -2,7 +2,7 @@
 
 <img src="icons/akita-spacemouse.png" alt="Akita SpaceMouse UFO logo" width="96" align="right">
 
-**3Dconnexion SpaceMouse support for Onshape on Linux and FreeBSD.** Pan, zoom, and orbit a Part Studio or Assembly with a six-degree-of-freedom (6DoF) 3D mouse.
+**3Dconnexion SpaceMouse support for Onshape on Linux, with a FreeBSD preview.** Pan, zoom, and orbit a Part Studio or Assembly with a six-degree-of-freedom (6DoF) 3D mouse.
 
 [Downloads](https://akitaengineering.github.io/Akita-SpaceMouse-Linux/) · [Quick start](#quick-start) · [Onshape setup](#onshape-setup) · [Supported devices](#supported-3dconnexion-devices) · [SpacePilot Pro LCD](#spacepilot-pro-lcd) · [Troubleshooting](#troubleshooting)
 
@@ -47,7 +47,7 @@ cd Akita-SpaceMouse-Linux
 ./spacemouse
 ```
 
-These screenshots show the current `main` branch. Versioned release archives contain the features of their tag. For an archive install, download the `.tar.gz` and `SHA256SUMS`, run `sha256sum -c SHA256SUMS` in the download directory, and run `./spacemouse install` from the extracted folder. [GitHub releases](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases)
+The screenshots show the settings and LCD features introduced in v1.1.0. For an archive install, download the `.tar.gz` and `SHA256SUMS`, run `sha256sum -c SHA256SUMS` in the download directory, and run `./spacemouse install` from the extracted folder. [GitHub releases](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases)
 
 ## Onshape setup
 
@@ -218,7 +218,7 @@ notify 100 {
 
 ## FreeBSD
 
-FreeBSD 14 or newer can install the same launcher. The installer uses `pkg` for Python, GTK 4, the tray library, and `spacenavd`. It enables the driver with the rc system. When the package is older than the current FreeSpacenav release, it builds that release and starts it as `akita_spacenavd`. The package service stays disabled while that rc script is installed. `spacemouse uninstall --restore-driver` removes the built daemon and returns to the package service.
+The FreeBSD preview uses the same launcher and requires FreeBSD 14 or newer. The installer uses `pkg` for Python, GTK 4, the tray library, and `spacenavd`. It enables the driver with the rc system. When the package is older than the current FreeSpacenav release, it builds that release and starts it as `akita_spacenavd`. The package service stays disabled while that rc script is installed. `spacemouse uninstall --restore-driver` removes the built daemon and returns to the package service.
 
 ```sh
 service spacenavd status

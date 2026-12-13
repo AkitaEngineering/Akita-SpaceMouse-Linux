@@ -2,19 +2,19 @@
 
 > Akita SpaceMouse is free, GPL-3.0-only software for using a 3Dconnexion SpaceMouse, SpacePilot, or SpaceNavigator to pan, zoom, and orbit in Onshape. It connects the spacenavd driver to a local browser bridge.
 
-The published v1.0.3 Community Edition supports systemd-based Linux desktops, including Arch Linux, CachyOS, Debian, Ubuntu, and Fedora Workstation. It includes motion tuning and command-line button mappings. FreeBSD 14+, the GTK 4 settings interface, the KDE Plasma tray, and SpacePilot Pro LCD displays are available from the current development branch. The website screenshots show that branch.
+The v1.1.0 Community Edition supports systemd-based Linux desktops, including Arch Linux, CachyOS, Debian, Ubuntu, and Fedora Workstation. It includes GTK 4 settings for motion speed and button mappings, KDE Plasma tray controls, and SpacePilot Pro LCD status displays and CAD snapshots. The release also includes a FreeBSD 14+ preview.
 
 ## Downloads
 
 - [Download page](https://akitaengineering.github.io/Akita-SpaceMouse-Linux/#download): Stable Linux release and current development build.
-- [Stable release v1.0.3](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases/tag/v1.0.3): Release archive, SHA-256 checksums, and release notes.
+- [Stable release v1.1.0](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/releases/tag/v1.1.0): Release archive, SHA-256 checksums, and release notes.
 - [Current source](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux): Main branch source code and documentation.
 
 ## Setup and compatibility
 
 - [Installation](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#quick-start): Install the driver and bridge, then test device input.
 - [Onshape browser setup](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#onshape-setup): Local motion test, Onshape userscript, and browser permissions.
-- [Supported devices](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#supported-3dconnexion-devices): Supported 3Dconnexion models and the profiles available on the development branch.
+- [Supported devices](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#supported-3dconnexion-devices): Supported 3Dconnexion models and their profiles.
 - [FreeBSD setup](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#freebsd): Prerequisites, driver service, and device access.
 - [SpacePilot Pro LCD](https://github.com/AkitaEngineering/Akita-SpaceMouse-Linux/blob/main/README.md#spacepilot-pro-lcd): Live navigation status, pinned Onshape or FreeCAD snapshots, and optional Plasma notifications.
 
